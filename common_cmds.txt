@@ -1,0 +1,31 @@
+ssh -i "ansible.pem" ubuntu@ec2-34-234-76-248.compute-1.amazonaws.com  //used to establish ssh connection
+
+
+sudo su -				#Login using Root user to start packages installation
+apt update && apt -y install ansible
+
+#Disables Host key check validation
+export ANSIBLE_HOST_KEY_CHECKING=False
+
+chmod 600 ansible.pem //giving read access to pem file for ubuntu user
+
+mkdir /etc/ansible  //directory to be created to be used to work with Ansible
+  ->hosts
+  ->ansible.pem
+
+
+
+#This help in checking connectivity with server
+ansible -m ping all -i inventory
+
+#Ansible Ad-hoc command to execute command on linux host
+ansible -m shell -a "hostname" webservers -i inventory
+
+
+#Ansible Modules index
+https://docs.ansible.com/ansible/2.9/modules/modules_by_category.html
+
+
+
+
+

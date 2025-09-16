@@ -1,0 +1,11 @@
+
+#here I define all the remote(AWS instances)IPsto be connected
+[webservers]
+localhost     #Controller system
+172.31.30.194 #AWS instance1
+172.31.18.171 #AWS instance2
+
+[webservers:vars]
+ansible_ssh_port=22
+ansible_ssh_user=ubuntu #linux distribution type
+ansible_ssh_private_key_file=/etc/ansible/Ansible.pem

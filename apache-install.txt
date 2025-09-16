@@ -1,0 +1,35 @@
+---
+- hosts: webservers
+  become: yes
+  tasks:
+     - name: Install apache2 package
+       apt: name=apache2 update_cache=yes state=latest
+
+     - name: Enable Mod Rewrite
+       apache2_module: name=rewrite state=present
+
+     - name: Restart Service
+       service: name=apache2 state=restarted
+
+     - name: remove apache directory
+       file:
+         src: /var/www/html
+         state: absent
+
+     - name: code deployment
+       git:
+         repo: https://github.com/schoolofdevops/html-sample-app.git'
+         dest: /var/www/html
+         version: master
+       
+
+
+
+
+
+
+
+
+after writing above script on name.yml then run following adhoc cmd
+
+->  ansible-playbook apache.yml
