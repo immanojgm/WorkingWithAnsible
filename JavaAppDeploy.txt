@@ -1,0 +1,87 @@
+---
+- hosts: webservers
+  become: yes
+  vars:
+    - appName: sample.war
+    - deployPath: /var/lib/tomcat10/webapps/custom-java.war
+tasks:
+     - name: Install java package
+       apt: name=default-jdk update_cache=yes state=latest
+
+     - name: Install tomcat10 package
+       apt: name=tomcat10 update_cache=yes state=latest
+
+     - name: Install tomcat10-admin package
+       apt: name=tomcat10-admin update_cache=yes state=latest
+
+     - name: Restart Service
+       service: name=tomcat10 state=restarted
+
+     - name: getting .war file ulr and store at destn
+       get_url: url=https://tomcat.apache.org/tomcat-7.0-doc/appdev/sample/sample.war dest=/var/lib/tomcat10/webapps/{{ appName }} owner=tomcat group=tomcat mode=0744
+
+     - name: deploy custom java jar file
+       copy: src={{ item }} dest={{ deployPath }} owner=tomcat group=tomcat mode=0744
+       with_fileglob:
+         - "target/*.war"
+
+//in this step ,have to clone the code and build war file using maven on controller machine do run following ad-hoc cmds on controller
+//ad-hoc cmds  1. git clone https://github.com/anujdevopslearn/MavenBuild.git
+               2. cd MavenBuild/ 
+               3. apt install maven
+               4. mvn clean install
+               5. ls -lart target/
+               6. mv ../tomcat.yml .
+               7. ansible-playbook tomcat.yml -b
+
+
+
+      - name: deploy custom java code   
+        shell: |
+          git clone: https://github.com/anujdevopslearn/MavenBuild.git /tmp/code   //cloning code from github
+          cd /tmp/code                                                             //change to this direcory
+          mvn clean install                                                        //building .war file   
+          cp target/*.war /var/lib/tomcat10/webapps/custom-java.war                //moving .war file to default tomcat directory 
+
+
+
+
+
+
+
+
+
+
+
+
+
+//tomcat.yaml
+
+
+
+---
+- hosts: webservers
+  become: yes
+  vars:
+    appName: samlpe.war
+    deployPath: /var/lib/tomcat10/webapps/custom-java.war
+  tasks:
+     - name: Install java package
+       apt: name=default-jdk update_cache=yes state=latest
+
+     - name: Install tomcat10 package
+       apt: name=tomcat10 update_cache=yes state=latest
+
+     - name: Install tomcat10-admin package
+       apt: name=tomcat10-admin update_cache=yes state=latest
+
+     - name: Restart Service
+       service: name=tomcat10 state=restarted
+
+     - name: getting .war file ulr and store at destn
+       get_url: url=https://tomcat.apache.org/tomcat-7.0-doc/appdev/sample/sample.war dest=/var/lib/tomcat10/webapps/{{ appName }} owner=tomcat group=tomcat mode=0744
+
+     - name: deploy cloned .war file
+       copy: src={{ item }} dest={{ deployPath }} owner=tomcat group=tomcat mode=0744
+       with_fileglob:
+         - "target/*.war"     
